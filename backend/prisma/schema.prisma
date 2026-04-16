@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id               Int       @id @default(autoincrement())
+  companyId        String    @map("company_id")
+  email            String    @unique
+  passwordHash     String    @map("password_hash")
+  firstName        String    @map("first_name")
+  lastName         String    @map("last_name")
+  role             UserRole  @default(VIEWER)
+  isActive         Boolean   @default(true) @map("is_active")
+  lastLoginAt      DateTime? @map("last_login_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+  createdCompanies Company[] @relation("CreatedBy")
+  updatedCompanies Company[] @relation("UpdatedBy")
+}
+
+model Company {
+  id              Int      @id @default(autoincrement())
+  leagalName      String
+  shortCode       String   @unique
+  phoneNumber     String
+  regisredAddress String
+  brNumber        String   @unique
+  tinNumber       String   @unique
+  createdAt       DateTime @default(now())
+  createdById     Int
+  updatedById     Int?
+  createdBy       User     @relation("CreatedBy", fields: [createdById], references: [id])
+  updatedBy       User?    @relation("UpdatedBy", fields: [updatedById], references: [id])
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  COMPANY_ADMIN
+  ACCOUNTANT
+  WAREHOUSE_MANAGER
+  MANUFACTURING_MANAGER
+  VIEWER
+}
